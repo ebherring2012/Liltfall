@@ -1,0 +1,82 @@
+name: Windows download check
+
+# Run by hand after publishing. Only the reviewed v0.22.0 archive is executed.
+on: workflow_dispatch
+permissions: {}
+
+jobs:
+  bellwake:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the ZIP, launch the game twice and resume a courier
+        shell: python
+        run: |
+          import hashlib, json, os, subprocess, tempfile, urllib.request, zipfile
+          from pathlib import Path
+
+          package = 'Liltfall-Bellwake-Windows-x64'
+          url = 'https://github.com/ebherring2012/Liltfall/releases/download/v0.22.0/' + package + '.zip'
+          expected = '3a7d57d8f106927b5f3d93ba4fb1972488efb5ea24640c695a9f8b7a6da3b96b'
+          root = Path(tempfile.mkdtemp(prefix='Bellwake test '))
+          archive = root / 'game.zip'
+          urllib.request.urlretrieve(url, archive)
+          if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
+              raise ValueError('Unexpected game archive')
+          with zipfile.ZipFile(archive) as z:
+              z.extractall(root)
+          game = root / package
+          print('Verified Windows x64 ZIP and extracted to a path containing spaces.')
+
+          probe = """
+          const origin = 'http://127.0.0.1:4286';
+          const timeout = setTimeout(() => process.exit(2), 15000);
+          for (const path of ['/', '/main.js', '/style.css', '/sigil.svg']) {
+            const response = await fetch(origin + path);
+            if (!response.ok || (await response.text()).length < 100) throw Error(path);
+          }
+          const socket = new WebSocket('ws://127.0.0.1:4286/ws', {headers: {Origin: origin}});
+          let identity;
+          socket.onopen = () => socket.send(JSON.stringify({
+            type: 'join', name: 'Windows', token: process.env.COURIER
+          }));
+          socket.onmessage = ({data}) => {
+            const msg = JSON.parse(data);
+            if (msg.type === 'welcome') identity = {id: msg.id, token: msg.token};
+            if (msg.type === 'state' && identity && msg.players.some(p => p.id === identity.id)) {
+              console.log(JSON.stringify(identity));
+              identity = null;
+              socket.close();
+              clearTimeout(timeout);
+            }
+          };
+          """
+          def play(previous=None):
+              env = dict(os.environ, LOCALAPPDATA=str(root / 'Saves'))
+              if previous:
+                  env['COURIER'] = previous['token']
+              with subprocess.Popen([os.environ['COMSPEC'], '/d', '/c', 'call', 'Play Liltfall.cmd'],
+                                    cwd=game, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, text=True) as launcher:
+                  try:
+                      for line in launcher.stdout:
+                          if 'http://127.0.0.1:4286/' in line:
+                              break
+                      else:
+                          raise RuntimeError('No local game server')
+                      result = subprocess.run([game / 'Game/runtime/node.exe', '--input-type=module', '-'],
+                                              input=probe, text=True, env=env, capture_output=True, timeout=25)
+                      if result.returncode:
+                          raise RuntimeError('Local browser assets or courier session failed')
+                      return json.loads(result.stdout)
+                  finally:
+                      if launcher.poll() is None:
+                          launcher.stdin.write('Q\n')
+                          launcher.stdin.close()
+                      if launcher.wait(timeout=15):
+                          raise RuntimeError('Launcher did not save and exit cleanly')
+
+          first = play()
+          if not first.get('id') or not first.get('token') or first != play(first):
+              raise RuntimeError('The saved courier was not restored')
+          print('Windows launcher, game assets, world connection and save recovery passed.')
