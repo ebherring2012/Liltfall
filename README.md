@@ -4,7 +4,7 @@
 
 Choose a courier, follow the river through Bellwake Vale and carry three chimes to the Dawn Bell. Who gets the sunrise, Kitehold or Nacre? Your courier will remember.
 
-**[Windows download](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Bellwake-Windows-x64.zip)** · **[Mac download · Apple silicon](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Two-Shores-Mac-arm64.zip)** · **[Intel Mac download](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Bellwake-Mac-x64.zip)** · [Watch Starling Fold · MP4](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Fold-720p.mp4)
+**[Windows · play the preview](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Bellwake-Windows-x64.zip)** · **[Mac download · Apple silicon](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Two-Shores-Mac-arm64.zip)** · **[Intel Mac download](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Bellwake-Mac-x64.zip)** · **[Windows · build the full game](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Two-Shores-Windows-Build-Kit.zip)** · [Watch Starling Fold · MP4](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Fold-720p.mp4)
 
 | Two Shores · Unreal Engine | Bellwake Vale · WebGL |
 | :--- | :--- |
@@ -20,9 +20,21 @@ Choose a courier, follow the river through Bellwake Vale and carry three chimes 
 | Mac with Apple silicon · macOS 13.5 or later | [Bellwake preview](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Bellwake-Mac-arm64.zip) | **Play Liltfall.command** |
 | Intel Mac · macOS 13.5 or later | [Bellwake preview](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Bellwake-Mac-x64.zip) | **Play Liltfall.command** |
 
-The Windows and Intel Mac downloads cover the first valley. The later Unreal Engine areas are currently available on Apple silicon. Both editions run locally and keep separate saves. You can play offline after downloading.
+All four downloads above are ready to play. Bellwake covers the first valley. Two Shores includes the later regions. Both editions run locally and keep separate saves. You can play offline after downloading.
 
-Use the links above or the **Assets** section of the [latest release](https://github.com/ebherring2012/Liltfall/releases/latest). GitHub’s **Code → Download ZIP** contains the game guide and screenshots. The game is in the release files.
+Use the links above or the **Assets** section of the [latest release](https://github.com/ebherring2012/Liltfall/releases/latest). GitHub’s **Code → Download ZIP** contains the game guide and screenshots. The game and Unreal build kit are in the release files.
+
+## Build Two Shores on Windows
+
+[**Download the Windows x64 build kit**](https://github.com/ebherring2012/Liltfall/releases/latest/download/Liltfall-Two-Shores-Windows-Build-Kit.zip) · 436 MB
+
+This ZIP includes the editable Unreal project, C++ gameplay code, maps, assets and a local server. **Compilation is required.** For a quick start without development tools, choose the Windows Bellwake preview above.
+
+1. Install Unreal Engine 5.8 and Visual Studio 2022 17.14 with the C++ game development tools. See the kit’s README for the compiler and SDK versions.
+2. Extract the entire kit to a short path such as `C:\LF`. Open **Build Windows.cmd**.
+3. Extract the resulting player ZIP from **Output** and open **Play Liltfall.cmd**.
+
+The Unreal project assets were checked in Unreal Engine 5.8.4 on a Mac. The full Windows build still needs compilation and testing on a Windows PC. [View the separate Windows preview checks](https://github.com/ebherring2012/Liltfall/actions/workflows/windows.yml).
 
 ## Your first delivery
 
@@ -32,7 +44,7 @@ Use the links above or the **Assets** section of the [latest release](https://gi
 
 [Controls, saves and troubleshooting](PLAYING.md) · [SHA-256 checksums](https://github.com/ebherring2012/Liltfall/releases/latest/download/SHA256SUMS.txt) · [Report a problem](https://github.com/ebherring2012/Liltfall/issues)
 
-These are early builds. The Windows launcher has yet to be tested on a Windows PC. The Mac app is ad hoc signed and hasn’t been notarized by Apple. Your system may block an unverified download.
+These are early builds. The Mac app is ad hoc signed and hasn’t been notarized by Apple. Your system may block an unverified download.
 
 ![Starling Fold at night in the Unreal Engine edition](Starling-Fold.png)
 
