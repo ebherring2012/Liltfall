@@ -6,7 +6,7 @@
 
 **Windows 10 or 11 · x64** — Choose **Extract All**. Open the extracted folder, then double-click **Liltfall.exe**. Leave **Data** beside it. The game needs an OpenGL 3.3 graphics driver.
 
-**Mac · macOS 14 or later** — Open the Apple menu and choose **About This Mac**. Choose the Apple silicon download for an M-series chip or the Intel download for an Intel processor. Double-click the ZIP in Finder, then open **Liltfall.app**. The Mac version uses Metal.
+**Mac · macOS 14 or later** — Open the Apple menu and choose **About This Mac**. Choose the Apple silicon download for an M-series chip or the Intel download for an Intel processor. Save the ZIP in **Downloads**. Double-click it there in Finder, then open **Liltfall.app**. The Mac version uses Metal.
 
 Review the player terms on first launch. Allow a little time for the valley to load. The local world starts and stops with the game. After the download, you can play offline.
 
@@ -46,5 +46,6 @@ To update, extract a fresh copy of the complete game and open the same courier s
 - **Missing game or launcher** — Download a platform ZIP from [the release](https://github.com/ebherring2012/Liltfall/releases/tag/v0.26.0). GitHub’s automatic source archives contain the guide. Extract the whole ZIP again if any files are missing.
 - **Game already running** — Let the first window close and finish saving before starting again.
 - **Slow graphics** — Press **B** to change graphics mode or **Shift + B** for adaptive resolution. Windows and Mac use different renderers, so some lighting and water effects differ.
+- **Mac extraction** — Use a local Downloads folder. A cloud-synced folder can add metadata that interferes with app signature checks. If you extracted to a synced folder, extract the original ZIP again in Downloads.
 - **Publisher warning** — Windows is unsigned. The Mac apps are ad hoc signed without Apple notarization. Your operating system may warn about or block the app. Keep your protections enabled and verify the download against the [checksums](https://github.com/ebherring2012/Liltfall/releases/download/v0.26.0/SHA256SUMS.txt). [Apple’s guide to opening apps](https://support.apple.com/en-us/102445) explains macOS warnings.
 - **Report a problem** — [Open an issue](https://github.com/ebherring2012/Liltfall/issues/new) with the ZIP name, system version and what happened. Remove personal information from screenshots. Keep your saves, courier keys and private file paths off the public issue tracker.

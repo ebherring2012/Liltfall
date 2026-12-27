@@ -20,7 +20,7 @@ Carry three chimes to the Dawn Bell and decide who gets the sunrise. Past Bellwa
 
 ## Your first delivery
 
-1. **Windows** — Choose **Extract All** and keep **Data** beside **Liltfall.exe**. **Mac** — Check **About This Mac** for your chip, download the matching ZIP and double-click it in Finder.
+1. **Windows** — Choose **Extract All** and keep **Data** beside **Liltfall.exe**. **Mac** — Check **About This Mac** for your chip, save the matching ZIP in **Downloads** and double-click it there.
 2. Open the game and review the player terms. Choose your courier with the left and right arrow keys and press **Enter**.
 3. Walk downhill with **WASD**. Find Keeper Sen by the flags and press **E** to talk. Press **H** for the field guide.
 
