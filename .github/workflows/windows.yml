@@ -1,82 +1,107 @@
 name: Windows download check
 
-# Run by hand after publishing. Only the reviewed v0.22.0 archive is executed.
+# Manual check of the exact public player. No checkout, repository access or user data.
 on: workflow_dispatch
 permissions: {}
 
 jobs:
-  bellwake:
+  two-shores:
     runs-on: windows-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
-      - name: Verify the ZIP, launch the game twice and resume a courier
+      - name: Start and resume the full game using only the downloaded ZIP
         shell: python
         run: |
-          import hashlib, json, os, subprocess, tempfile, urllib.request, zipfile
+          import hashlib, os, pathlib, re, sqlite3, subprocess, tempfile, urllib.request, zipfile
           from pathlib import Path
 
-          package = 'Liltfall-Bellwake-Windows-x64'
-          url = 'https://github.com/ebherring2012/Liltfall/releases/download/v0.22.0/' + package + '.zip'
-          expected = '3a7d57d8f106927b5f3d93ba4fb1972488efb5ea24640c695a9f8b7a6da3b96b'
-          root = Path(tempfile.mkdtemp(prefix='Bellwake test '))
+          def download(url, target, digest):
+              urllib.request.urlretrieve(url, target)
+              with target.open('rb') as stream:
+                  sha = hashlib.sha256()
+                  for chunk in iter(lambda: stream.read(1048576), b''):
+                      sha.update(chunk)
+              if sha.hexdigest() != digest:
+                  raise ValueError('Unexpected download')
+              print(target.name, sha.hexdigest(), flush=True)
+
+          package = 'Liltfall-Two-Shores-Windows-x64'
+          root = Path(tempfile.mkdtemp(prefix='Two Shores \u03a9 ', dir=os.environ['RUNNER_TEMP']))
           archive = root / 'game.zip'
-          urllib.request.urlretrieve(url, archive)
-          if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
-              raise ValueError('Unexpected game archive')
+          download('https://github.com/ebherring2012/Liltfall/releases/download/v0.26.0/' + package + '.zip',
+                   archive, '8c19404d5776a941e48f19d166b6291b9dfc41f6e67458dc64c758861710491b')
           with zipfile.ZipFile(archive) as z:
+              if len(z.namelist()) != 118:
+                  raise RuntimeError('Incomplete download')
               z.extractall(root)
           game = root / package
-          print('Verified Windows x64 ZIP and extracted to a path containing spaces.')
+          saves = Path(os.environ['LOCALAPPDATA']) / 'Liltfall' / 'Test 026'
+          system = Path(os.environ['SYSTEMROOT'])
+          env = {k:os.environ[k] for k in ('APPDATA','LOCALAPPDATA','USERPROFILE','SYSTEMROOT','WINDIR','TEMP','TMP','COMSPEC','PROGRAMDATA','OS')}
+          env['PATH'] = str(system / 'System32') + ';' + str(system)
 
-          probe = """
-          const origin = 'http://127.0.0.1:4286';
-          const timeout = setTimeout(() => process.exit(2), 15000);
-          for (const path of ['/', '/main.js', '/style.css', '/sigil.svg']) {
-            const response = await fetch(origin + path);
-            if (!response.ok || (await response.text()).length < 100) throw Error(path);
+          def launch(render=False):
+              code = subprocess.run([game / 'Liltfall.exe', '--check-render' if render else '--check'],
+                                    env=env, cwd=root, timeout=420 if render else 90).returncode
+              log = saves / 'Latest.log'
+              if log.exists():
+                  lines = log.read_text(encoding='utf8', errors='replace').splitlines()
+                  for line in lines:
+                      if line.startswith(('Map ready','Private world','Graphics ','Paint ready','Courier ready',
+                                          'Captured ','Clean exit','Error:','Validating title')):
+                          print(line[:240], flush=True)
+              if code or not log.exists() or 'Clean exit.' not in lines:
+                  raise RuntimeError('Game exit 0x%08x' % (code & 0xffffffff))
+              result = (saves / 'LiltfallCheck.txt').read_text().strip()
+              if not re.fullmatch(r'ready level [1-9]\d* enemies [1-9]\d*', result):
+                  raise RuntimeError('Could not enter Bellwake')
+              print(result, flush=True)
+              key = (saves / 'ValeCouriers' / 'Courier-0.token').read_bytes()
+              db = sqlite3.connect((saves / 'Vale.sqlite').as_uri()+'?mode=ro', uri=True)
+              [(identity, stamp)] = db.execute('SELECT digest, saved_at FROM characters').fetchall()
+              db.close()
+              if len(key) != 43 or not identity:
+                  raise RuntimeError('Incomplete save')
+              return (key, identity), stamp
+
+          courier, first = launch()
+          resumed, second = launch()
+          if courier != resumed or first >= second:
+              raise RuntimeError('Could not resume the courier')
+          print('Two successful launches and a new save for the same courier. Only Windows folders on PATH.', flush=True)
+
+          # This VM has no physical graphics card. Supply an isolated OpenGL driver for this test only.
+          driver = root / 'driver.7z'
+          download('https://github.com/pal1000/mesa-dist-win/releases/download/26.3.3/mesa3d-26.3.3-release-msvc.7z',
+                   driver, '13e1eac06eae95235d9fc539479e76249aae620073db2a9f3724c25a4d92f48c')
+          subprocess.run(['7z','e','-y',driver,'x64/opengl32.dll','x64/libgallium_wgl.dll','-o'+str(game)], check=True)
+          if not all((game / dll).is_file() for dll in ('opengl32.dll','libgallium_wgl.dll')):
+              raise RuntimeError('No CI video driver')
+          env.update(GALLIUM_DRIVER='llvmpipe', LIBGL_ALWAYS_SOFTWARE='1')
+          resumed, third = launch(True)
+          if resumed != courier or second >= third:
+              raise RuntimeError('Could not resume the courier with graphics enabled')
+          images = [(saves / f'Liltfall{scene}.png').read_bytes() for scene in ('Title', 'Play')]
+          if images[0] == images[1] or any(len(b) < 50000 or not b.startswith(b'\x89PNG\r\n\x1a\n') for b in images):
+              raise RuntimeError('Missing or identical title and world frames')
+
+      - name: Check the title and world for rendered detail
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($scene in 'Title','Play') {
+            $file = Join-Path $env:LOCALAPPDATA "Liltfall\Test 026\Liltfall$scene.png"
+            $image = [System.Drawing.Bitmap]::new($file)
+            try {
+              $colors = [System.Collections.Generic.HashSet[int]]::new()
+              for ($y = 10; $y -lt $image.Height; $y += 9) {
+                for ($x = 10; $x -lt $image.Width; $x += 9) {
+                  $null = $colors.Add($image.GetPixel($x, $y).ToArgb())
+                }
+              }
+              Write-Host "$scene $($image.Width) x $($image.Height) with $($colors.Count) distinct color samples"
+              if ($image.Width -lt 800 -or $image.Height -lt 450 -or $colors.Count -lt 150) {
+                throw "Insufficient rendering detail"
+              }
+            } finally { $image.Dispose() }
           }
-          const socket = new WebSocket('ws://127.0.0.1:4286/ws', {headers: {Origin: origin}});
-          let identity;
-          socket.onopen = () => socket.send(JSON.stringify({
-            type: 'join', name: 'Windows', token: process.env.COURIER
-          }));
-          socket.onmessage = ({data}) => {
-            const msg = JSON.parse(data);
-            if (msg.type === 'welcome') identity = {id: msg.id, token: msg.token};
-            if (msg.type === 'state' && identity && msg.players.some(p => p.id === identity.id)) {
-              console.log(JSON.stringify(identity));
-              identity = null;
-              socket.close();
-              clearTimeout(timeout);
-            }
-          };
-          """
-          def play(previous=None):
-              env = dict(os.environ, LOCALAPPDATA=str(root / 'Saves'))
-              if previous:
-                  env['COURIER'] = previous['token']
-              with subprocess.Popen([os.environ['COMSPEC'], '/d', '/c', 'call', 'Play Liltfall.cmd'],
-                                    cwd=game, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                    stderr=subprocess.STDOUT, text=True) as launcher:
-                  try:
-                      for line in launcher.stdout:
-                          if 'http://127.0.0.1:4286/' in line:
-                              break
-                      else:
-                          raise RuntimeError('No local game server')
-                      result = subprocess.run([game / 'Game/runtime/node.exe', '--input-type=module', '-'],
-                                              input=probe, text=True, env=env, capture_output=True, timeout=25)
-                      if result.returncode:
-                          raise RuntimeError('Local browser assets or courier session failed')
-                      return json.loads(result.stdout)
-                  finally:
-                      if launcher.poll() is None:
-                          launcher.stdin.write('Q\n')
-                          launcher.stdin.close()
-                      if launcher.wait(timeout=15):
-                          raise RuntimeError('Launcher did not save and exit cleanly')
-
-          first = play()
-          if not first.get('id') or not first.get('token') or first != play(first):
-              raise RuntimeError('The saved courier was not restored')
-          print('Windows launcher, game assets, world connection and save recovery passed.')
