@@ -1,47 +1,50 @@
-# Playing Liltfall
+# Playing Liltfall · Two Shores
 
-[Choose your edition](README.md) · [Download files and checksums](https://github.com/ebherring2012/Liltfall/releases/latest)
+[Pick your download](README.md) · [Release 0.26.0](https://github.com/ebherring2012/Liltfall/releases/tag/v0.26.0) · [Checksums](https://github.com/ebherring2012/Liltfall/releases/download/v0.26.0/SHA256SUMS.txt)
 
-## Launch
+## Start the game
 
-**Windows** — Choose **Extract All** in File Explorer. Open the extracted folder and double-click **Play Liltfall.cmd**. The preview will open in your default browser.
+**Windows 10 or 11 · x64** — Choose **Extract All**. Open the extracted folder, then double-click **Liltfall.exe**. Leave **Data** beside it. The game needs an OpenGL 3.3 graphics driver.
 
-**Mac** — In **About This Mac**, look for an Apple chip or Intel processor. Download the matching ZIP and double-click it in Finder. Open **Liltfall.app** for Two Shores or **Play Liltfall.command** for the Bellwake preview.
+**Mac · macOS 14 or later** — Open the Apple menu and choose **About This Mac**. Choose the Apple silicon download for an M-series chip or the Intel download for an Intel processor. Double-click the ZIP in Finder, then open **Liltfall.app**. The Mac version uses Metal.
 
-The game includes its local server and required runtime. No Unreal Editor, Node installation, account or online connection is needed to play. For Bellwake use a WebGL 2 browser with hardware acceleration.
+Review the player terms on first launch. Allow a little time for the valley to load. The local world starts and stops with the game. After the download, you can play offline.
 
-## Controls
+## Your first trip
 
-| Action | Key |
+Choose your courier with **←** and **→**, then press **Enter**. Follow the path beside the water to Keeper Sen at the flags. Press **E** and take the letter. Bring three chimes to the Dawn Bell.
+
+| Action | Controls |
 | :--- | :--- |
-| Choose a courier and start | Left or right, then Enter |
-| Move, sprint, jump | WASD, Shift, Space |
-| Look around | Mouse in Two Shores, arrow keys in Bellwake |
-| Talk, gather, ring the bell | E |
-| Blade, heavy strike, Sunbolt | K, X, Q |
-| Guard, dodge, heal with starleaf | R, F, 1 |
-| Field guide, journal | H, J |
+| Walk and look around | WASD and mouse |
+| Sprint and jump | Left Shift and Space |
+| Talk, gather or ring the bell | E |
+| Blade and heavy strike | Left click or K, right click or X |
+| Sunbolt | Q |
+| Guard, dodge and heal | Hold R, tap F, press 1 |
+| Field guide and journal | H and J |
+| Show more labels | Hold Alt on Windows or Option on Mac |
 | Toggle sound | M |
+| Switch graphics mode | B |
+| Toggle adaptive resolution | Shift + B |
+| Toggle full screen on Windows | F11 |
+| Quit | Alt + F4 on Windows or Command + Q on Mac |
 
-In Two Shores, press **B** to switch between quality and performance. Use **Command-Q** to quit the game window.
+## Return to a courier
 
-In Bellwake, keep the text window open. Press **Enter** there to open a second tab and choose another courier to share the valley on the same computer. To finish, type **Q** in the text window and press **Enter**.
+Progress saves automatically on your computer. Close the game completely before updating or copying saves. Back up the **entire** folder so the world and courier keys stay together. Keep both private.
 
-## Return to your courier
-
-Your progress saves automatically. Close the game before backing up the save folder or updating. The two editions have independent saves.
-
-| Edition | Local save folder |
+| Platform | Paste into File Explorer or Finder’s Go to Folder |
 | :--- | :--- |
-| Two Shores on Mac | `~/Library/Application Support/Liltfall/Two Shores` |
-| Bellwake on Mac | `~/Library/Application Support/Liltfall/Bellwake Preview` |
-| Bellwake on Windows | `%LOCALAPPDATA%\Liltfall\Bellwake Preview` |
+| Windows | `%LOCALAPPDATA%\Liltfall\Two Shores` |
+| Mac | `~/Library/Application Support/Liltfall/Two Shores` |
 
-Bellwake also keeps a key in the browser. Return with the **same browser and profile** at `http://127.0.0.1:4286/`. Avoid private windows and keep the site data. Clearing it can break the link to your courier even if you have the database.
+To update, extract a fresh copy of the complete game and open the same courier slot. Leave the save folder where it is. The older Bellwake browser preview uses separate saves. [Its original instructions are here](https://github.com/ebherring2012/Liltfall/blob/v0.22.0/PLAYING.md).
 
-## If you get stuck
+## If something goes wrong
 
-- **No browser tab** — Look for the ready message in the text window. Open `http://127.0.0.1:4286/` in the same browser. If the port is busy, check whether the game is already running.
-- **Missing files** — Extract the entire ZIP again and keep its folders together. A launcher moved out of its folder cannot start the world.
-- **Publisher warning** — These early builds have no verified publisher signature. macOS may block the app or script. Leave your protections enabled. Check the source and the [release checksums](https://github.com/ebherring2012/Liltfall/releases/latest/download/SHA256SUMS.txt) before deciding whether to proceed. See [Apple’s guidance on opening apps](https://support.apple.com/en-us/102445).
-- **Report an issue** — [Open an issue](https://github.com/ebherring2012/Liltfall/issues/new) with the ZIP name, operating system, browser if applicable and what happened. Remove personal information from screenshots. Keep save files, browser keys and private paths off the public issue tracker.
+- **Missing game or launcher** — Download a platform ZIP from [the release](https://github.com/ebherring2012/Liltfall/releases/tag/v0.26.0). GitHub’s automatic source archives contain the guide. Extract the whole ZIP again if any files are missing.
+- **Game already running** — Let the first window close and finish saving before starting again.
+- **Slow graphics** — Press **B** to change graphics mode or **Shift + B** for adaptive resolution. Windows and Mac use different renderers, so some lighting and water effects differ.
+- **Publisher warning** — Windows is unsigned. The Mac apps are ad hoc signed without Apple notarization. Your operating system may warn about or block the app. Keep your protections enabled and verify the download against the [checksums](https://github.com/ebherring2012/Liltfall/releases/download/v0.26.0/SHA256SUMS.txt). [Apple’s guide to opening apps](https://support.apple.com/en-us/102445) explains macOS warnings.
+- **Report a problem** — [Open an issue](https://github.com/ebherring2012/Liltfall/issues/new) with the ZIP name, system version and what happened. Remove personal information from screenshots. Keep your saves, courier keys and private file paths off the public issue tracker.
